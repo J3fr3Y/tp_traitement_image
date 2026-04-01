@@ -65,7 +65,34 @@ Image RGB2Gray(Image Im)
  */
 Image Binarization(Image Im, unsigned char Threshold)
 {
-  AFAIRE(NULL);
+  //on teste que l'image est bien une img de niv de gris ou non null
+  if(ImType(Im) != GrayLevel || Im == NULL){
+    return NULL;
+  }
+
+  int nbLig = ImNbRow(Im);
+  int nbCol = ImNbRow(Im);
+
+  //alloue de la place pour une image b&w
+  Image imageBinaire = ImAlloc(BitMap,nbLig,nbCol);
+  
+  //accesseur de la matrice niv de gris
+  unsigned char **gray;
+  gray=ImGetI(Im);
+
+  //accesseur de la place pour l'image b&w
+  unsigned char **binary;
+  binary = ImGetI(imageBinaire);
+  for(int i = 0; i < nbLig;i++){
+    for(int j = 0;j < nbCol;j++){
+      if(gray[i][j] < Threshold){
+        binary[i][j] = 0;
+      } else{
+        binary[i][j] = 1;
+      }
+    }
+  }
+  return imageBinaire;
 }
 
 
