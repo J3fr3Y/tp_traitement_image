@@ -71,7 +71,7 @@ Image Binarization(Image Im, unsigned char Threshold)
   }
 
   int nbLig = ImNbRow(Im);
-  int nbCol = ImNbRow(Im);
+  int nbCol = ImNbLig(Im);
 
   //alloue de la place pour une image b&w
   Image imageBinaire = ImAlloc(BitMap,nbLig,nbCol);
