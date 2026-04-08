@@ -103,7 +103,80 @@ Image Binarization(Image Im, unsigned char Threshold)
  */
 Image Inversion(Image Im)
 {
-  AFAIRE(NULL);
+  if(Im == NULL){
+    return NULL;
+  }
+  //recupere les nb de lig et de col de l'image
+  int nbLig = ImNbRow(Im);
+  int nbCol = ImNbCol(Im);
+
+  //teste si l'image est binaire
+  if(ImType(Im) == BitMap){
+    //alloue de la place pour une image noir et blanc
+    Image binaire = ImAlloc(BitMap,nbLig,nbCol);
+
+    //accesseur de la matrice binaire
+    unsigned char **binInit;
+    unsigned char ** binNew;
+
+    //recupere l'access a la matrice bin de l'image init
+    binInit = ImGetI(Im);
+    binNew = ImGetI(binaire);
+    for(int i = 0 ; i < nbLig;i++){
+      for (int j = 0; j < nbCol; j++){
+        if(binInit[i][j] == 1){
+          binNew[i][j] = 0;
+        } else{
+          binNew[i][j] = 1;
+        }
+      }
+    }   
+    return binaire;
+  } else if(ImType(Im) == GrayLevel){
+    //alloue de la place pour une image gray level
+    Image gray = ImAlloc(GrayLevel,nbLig,nbCol);
+
+    //accesseur pour image greylevel
+    unsigned char ** grayInit;
+    unsigned char ** grayNew;
+
+    grayInit = ImGetI(Im);
+    grayNew = ImGetI (gray);
+
+    //parcours de l'image 
+    for (int i = 0; i < nbLig; i++){
+      for (int j = 0; j < nbCol; j++){
+        grayNew[i][j]= 255 - grayInit[i][j];
+      } 
+    }
+    return gray;
+  } else if(ImType(Im) == Color){
+    Image color = ImAlloc(Color,nbLig,nbCol);
+
+    //accesseur des 3 couleurs des images
+    unsigned char ** RInit, ** GInit, **BInit;
+    unsigned char ** RNew, ** GNew, **BNew;
+
+    RInit = ImGetR(Im);
+    GInit = ImGetG(Im);
+    BInit = ImGetB(Im);
+
+    RNew = ImGetR(color);
+    GNew = ImGetG(color);
+    BNew = ImGetB(color);
+
+    
+    for(int i = 0; i < nbLig; i++){
+      for (int j = 0; j < nbCol; j++){
+        RNew[i][j] = 255 - RInit[i][j];
+        GNew[i][j] = 255 - GInit[i][j];
+        BNew[i][j] = 255 - BInit[i][j];
+      }
+    }
+    return color;
+  }else{
+    return NULL;
+  }
 }
 
 
