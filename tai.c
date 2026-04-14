@@ -168,9 +168,9 @@ Image Inversion(Image Im)
     
     for(int i = 0; i < nbLig; i++){
       for (int j = 0; j < nbCol; j++){
-        RNew[i][j] = 255 - RInit[i][j];
-        GNew[i][j] = 255 - GInit[i][j];
-        BNew[i][j] = 255 - BInit[i][j];
+        RNew[i][j] = round(255 - RInit[i][j]);
+        GNew[i][j] = round(255 - GInit[i][j]);
+        BNew[i][j] = round(255 - BInit[i][j]);
       }
     }
     return color;
@@ -187,7 +187,33 @@ Image Inversion(Image Im)
  */
 Matrix Histogram(Image Im)
 {
-  AFAIRE(NULL);
+  if(ImType(Im) != GrayLevel || Im == NULL){
+    return NULL;
+  }
+
+  //nb lignes et colonnes de l'image
+  int nbLig = ImNbRow(Im);
+  int nbCol = ImNbCol(Im);
+
+  //alloue de la place pour l'histogramme
+  //1 lignes et 256 colonnes
+  Matrix histogram = MatCAlloc(Int,1,256); //cree une matrice d'1 ligne et 256 colonnes avec tous les élems init à 0
+
+  //accesseur de la matrice
+  int **mat = MatGetInt(histogram);
+  //accesseur de l'image
+  unsigned char **gray = ImGetI(Im);
+
+  for(int i = 0; i < nbLig; i++){
+    for(int j = 0; j < nbCol; j++){
+      //on lit la valeur du niv de gris de l'image
+      int nivGris = gray[i][j];
+      //on augmente l'indice nivGris de la mat
+      mat [0][nivGris] += 1;
+    }
+  }
+
+  return histogram;
 }
 
 
