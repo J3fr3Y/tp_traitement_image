@@ -249,6 +249,62 @@ Image Hist2Im(Matrix Hist, int NbLig)
 	return Res;
 }
 
+/**
+ * Fonction auxiliare de cout
+ * Entrée: histogramme (matrice de int 1 x 256)
+ * Entrée: niv de gris
+ * Sortie: cout
+*/
+float Cout(Matrix Hist, int nivGris){
+  if(Hist == NULL || MatType(Hist) != Int){
+    fprintf(stderr, "Error: Invalid inputs\n");
+    exit(EXIT_FAILURE);
+  }
+
+  int q1 = 0;
+  int q2 = 0;
+  int nbCol = MatNbCol(Hist);
+
+  //accesseur matrice
+  int ** mat = MatGetInt(Hist);
+  //calcul de q1 et q2
+  for(int k = 0; k < nbCol; k++){
+    if(k < nivGris){
+      q1 += mat [0][k];
+    }else{
+      q2 += mat[0][k];
+    }
+  }
+
+  // éviter division par zéro
+  if(q1 == 0 || q2 == 0){
+     return FLT_MAX;
+  }
+  //calcul de mu1 et mu2
+  float mu1 = 0.0;
+  float mu2 = 0.0;
+  for(int k = 0; k< nbCol; k++){
+    if(k < nivGris){
+      mu1 += k * mat [0][k];
+    } else{
+      mu2 += k * mat [0][k];
+    }
+  }
+
+  mu1 = mu1 / q1;
+  mu2 = mu2 / q2;
+
+  float cout = 0.0;
+  for(int k = 0; k< nbCol; k++){
+    if(k < nivGris){
+      cout += ((k - mu1)* (k - mu1)) * mat [0][k];
+    } else{
+      cout += ((k - mu2)* (k - mu2)) * mat [0][k];
+    }
+  }
+  return cout;
+}
+
 
 /*
  * Calcul du seuil d'Otsu
@@ -257,7 +313,26 @@ Image Hist2Im(Matrix Hist, int NbLig)
  */
 unsigned char Otsu(Matrix Hist)
 {
-  AFAIRE(0);
+  if(Hist == NULL || MatType(Hist) != Int){
+    fprintf(stderr, "Error: Invalid inputs\n");
+    exit(EXIT_FAILURE);
+  }
+
+  int nbCol = MatNbCol(Hist);
+  /*parcours de la matrice, on parcours juste les colonnes car matrice
+  a une seule ligne, soit un vecteur
+  */
+
+  int s = 1;
+  float min = Cout(Hist, 1);
+  for(int i = 2; i < nbCol -1; i++){
+    float c = Cout(Hist,i);
+    if( c < min){
+      min = c;
+      s = i;
+    }
+  }
+  return s;
 }
 
 
