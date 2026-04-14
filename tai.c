@@ -493,7 +493,38 @@ Image AppLUT(Image Im, Matrix LUT)
  */
 Matrix HistSpecif(Matrix CumHist, Matrix DesCumHist)
 {
-  AFAIRE(NULL);
+  if(CumHist == NULL || DesCumHist == NULL || MatType(CumHist) != Int || MatType(DesCumHist) != Int){
+    return NULL;
+  }
+
+  //int nbLig = MatNbRow(CumHist);
+  //int nbCol = MatNbCol(CumHist);
+
+  //alloue une matrice 1 x 256
+  Matrix transf = MatAlloc(Int,1,256);
+
+  //accesseurs de mat
+
+  int ** histInit = MatGetInt(CumHist);
+  int ** histDes = MatGetInt(DesCumHist);
+  int ** new = MatGetInt(transf);
+
+  //on cherche dans l'hist désirée la valeur la plus proche dans l'hist initial
+  //pour chaque niveau de gris i, cherche le niv de gris j
+  // dont la valeur de HistCum(j) est le plus proche de la valeur de HistCum(i)
+
+  for(int i = 0; i < 256; i++){
+    int dist = abs(histInit[0][i] - histDes[0][0]);
+    int niv;
+    for(int j = 1; j < 256; j++){
+      if(abs(histInit[0][i] - histDes[0][j]) < dist  ){
+        dist = abs(histInit[0][i] - histDes[0][j]);
+        niv = j;
+      }
+    }
+    new[0][i] = niv;
+  }
+  return transf;
 }
 
 
