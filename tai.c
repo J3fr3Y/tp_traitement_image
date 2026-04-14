@@ -343,7 +343,26 @@ unsigned char Otsu(Matrix Hist)
  */
 Matrix Hist2CumHist(Matrix Hist)
 {
-  AFAIRE(NULL);
+  if(Hist == NULL || MatType(Hist) != Int || MatNbRow(Hist) != 1 || MatNbCol(Hist) != 256 ){
+    return NULL;
+  }
+  int nbLig = MatNbRow(Hist);
+  int nbCol = MatNbCol(Hist);
+
+  //crée une nouvelle matrice pour l'hist cumulée
+  Matrix HistCum = MatCAlloc(Int, nbLig, nbCol);
+
+  //accesseurs de hist init et nouve hist
+  int ** initMat = MatGetInt(Hist);
+  int ** newMat = MatGetInt(HistCum);
+
+  newMat[0][0] = initMat[0][0];
+  for(int i = 1; i < nbCol; i++){
+    //histc(i)= hist(i) + histc(i-1)
+    newMat[0][i] = initMat[0][i] +  newMat[0][i-1];
+  }
+
+  return HistCum;
 }
 
 
