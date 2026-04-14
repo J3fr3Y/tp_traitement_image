@@ -365,6 +365,44 @@ Matrix Hist2CumHist(Matrix Hist)
   return HistCum;
 }
 
+/**
+ * Fonction qui trouve la valeur la plus proche d'un HistCum'(j)
+ * à HistCum(i)
+ * Entrée: Hist cumulée initial
+ * Entrée: Hist cumulée désiré
+ * Sortie: retourne une matrice de 2 ligne et 256 niv de gris de son équivalent
+ */
+/*Matrix closest(Matrix HistCumInit, Matrix HistCumDes){
+  if(HistCumInit == NULL || HistCumDes == NULL){
+    return NULL;
+  }
+  //on alloue de la place pour une martrice 1 * 256
+  Matrix grayLevels = MatAlloc(Int,2,256);
+  int ** matLevel = MatGetInt(grayLevels);
+  //first row conatains tall the grey levels;
+  for (int i = 0; i < 256; i++){
+    matLevel [0][i] = i;
+  }
+  //second row
+  
+
+  //accesseurs hist
+  int ** matInit = MatGetInt(HistCumInit);
+  int ** matDes = MatGetInt(HistCumDes);
+  
+
+  //on cherche dans l'hist désirée la valeur la plus proche dans l'hist initial
+  for(int i = 0; i < 256; i++){
+    //calcule la difference entre les premiers valeurs de chaque hist
+    int dist = abs(matDes [0][i] - matInit [0][i]);
+    for(int j = 1; j < 256; j++){
+      
+    }  
+  }
+
+
+}*/
+
 
 /*
  * Application d'une transformation ponctuelle à une image de niveaux de gris
@@ -374,7 +412,74 @@ Matrix Hist2CumHist(Matrix Hist)
  */
 Image AppLUT(Image Im, Matrix LUT)
 {
-  AFAIRE(NULL);
+  
+  if(Im == NULL || ImType(Im) != GrayLevel || LUT == NULL || MatType(LUT) != Int){
+    return NULL;
+  }
+
+  int nbLig = ImNbRow(Im);
+  int nbCol = ImNbCol(Im);
+
+  //alloue une nouvelle image
+  Image newIm = ImAlloc(GrayLevel,nbLig,nbCol);
+
+  //accesseurs images
+  unsigned char ** imInit = ImGetI(Im);
+  unsigned char ** imRes = ImGetI(newIm);
+  int ** mat = MatGetInt(LUT);
+
+  for(int i = 0; i < nbLig;i++){
+    for(int j = 0; j < nbCol;j++){
+      //imInit[i][j] ancien niveau de gri
+      //mat[0][imInit[i][j]] nouveau niv de gris
+      imRes[i][j] = mat[0][imInit[i][j]];
+    }
+  }
+  
+  return newIm;
+
+  /*
+  //on calcul l'histograme de notre image initial
+  //Matrix histInit = Histogram(Im);
+
+  //on calcul l'histrogramme cumulée à partir de l'hist de notre image initial
+  //Matrix histInitCum = Hist2CumHist(histInit);
+
+  //On calcul l'histogramme cumulée désirée à partir de l'hist LUT
+  //Matrix histNewCum = Hist2CumHist(LUT);
+
+  //pour chaque niveau de gris i, cherche le niv de gris j
+   // dont la valeur de HistCum(j) est le plus proche de la valeur de HistCum(i)
+
+
+  //accesseurs des matrices
+  int ** matInit = MatGetInt(histInitCum);
+  int ** matNew = MatGetInt(LUT);
+
+  //accesseur image
+  unsigned char ** gray = ImGetI(newIm);
+  
+  //parcours de l'image
+  for(int i = 0; i < nbLig; i++){
+    for(int j = 0; j < nbCol;j++){
+      //mat[]
+    }
+  }
+
+
+  for(int i = 0; i < 255;i++){
+    //on affecte comme plus proche la premier valeur de matNew a matInit
+    int closest = matNew [0][i];
+    for(int j = 1; j < nbCol;j++){
+      if(matNew [0][j] <= closest){
+        closest = matNew[0][j];
+      }
+    }
+  }*/
+ 
+
+
+  
 }
 
 
